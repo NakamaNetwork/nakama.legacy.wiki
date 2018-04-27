@@ -1,17 +1,16 @@
 # API Controllers
 
-These are the API controllers on Nakama Network:
+## Searchable
+
+These are the searchable API controllers on Nakama Network:
 
 ```
-/api/unit
-/api/stage
 /api/team
 /api/box
 /api/profile
-/api/ship
 ```
 
-## Endpoints
+### Endpoints
 
 These are the endpoints they implement:
 
@@ -24,7 +23,7 @@ These are the endpoints they implement:
 
 Get and Stub are the same endpoint.
 
-### Searching 
+#### Searching 
 
 All search endpoint can take in a series of query strings dictated by the following interfaces:
 
@@ -37,22 +36,7 @@ export interface ISearchModel {
 }
 ```
 
-#### Units
-
-```
-export interface IUnitSearchModel extends ISearchModel{
-    term: string;
-    classes: UnitClass;
-    types: UnitType;
-    forceClass: boolean;
-    freeToPlay: boolean;
-    global: boolean;
-    boxId: number;
-    blacklist: boolean;
-}
-```
-
-#### Teams
+##### Teams
 
 ```
 export interface ITeamSearchModel extends ISearchModel{
@@ -74,17 +58,7 @@ export interface ITeamSearchModel extends ISearchModel{
 }
 ```
 
-#### Stages
-
-```
-export interface IStageSearchModel extends ISearchModel{
-    term: string;
-    type: StageType;
-    global: boolean;
-}
-```
-
-#### Profiles
+##### Profiles
 
 ```
 export interface IProfileSearchModel extends ISearchModel{
@@ -93,7 +67,7 @@ export interface IProfileSearchModel extends ISearchModel{
 }
 ```
 
-#### Boxes
+##### Boxes
 
 ```
 export interface IBoxSearchModel extends ISearchModel{
@@ -102,7 +76,7 @@ export interface IBoxSearchModel extends ISearchModel{
 }
 ```
 
-### Flags
+#### Flags
 
 Most search models use enum flags to specify things like types. These for the most part operate on bitwise operations so if you need to specify multiple flags you'll want to set the value to the bitwise sum of the two flags.
 
@@ -154,6 +128,28 @@ export enum UnitType {
     PSY = 16
 }
 ```
+
+## Static API Controllers
+
+Some of the API Controllers for Nakama Network only provide data. These are reserved for datasets that don't change frequently such as units, stages, and ships.
+
+### API Controllers
+
+```
+/api/unit
+/api/stage
+/api/ship
+```
+
+### Endpoints
+
+These controllers implement only one endpoint:
+
+```
+/api/[controller]/{epochTime}
+```
+
+{epochTime} is an optional unix timestamp. When provided, the controller will only return items that have been modified since this time. If you simply invoke the endpoint it will return all data for that controller. The idea is to keep a local cache of the data and perform diffs against that dataset as time moves on. This allows us to perform all the searching and paging on the client-side to significantly cut down on queries and query time.
 
 # GitHub Reminder
 
